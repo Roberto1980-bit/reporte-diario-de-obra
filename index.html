@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Reporte Diario de Obra</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0F172A;--card:#1E293B;--card2:#263548;--accent:#F59E0B;--accent2:#FBBF24;--green:#10B981;--red:#EF4444;--text:#F1F5F9;--sub:#94A3B8;--border:#334155;--radius:16px;--shadow:0 4px 24px rgba(0,0,0,.4)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:0}
+.shell{width:100%;max-width:430px;min-height:100vh;background:var(--card);display:flex;flex-direction:column;position:relative}
+header{background:linear-gradient(135deg,#1E3A5F,#0F172A);padding:20px 20px 16px;text-align:center;border-bottom:2px solid var(--accent)}
+header .logo{font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+header h1{font-size:18px;font-weight:700;color:var(--text)}
+header p{font-size:12px;color:var(--sub);margin-top:2px}
+.progress-bar{display:flex;background:var(--bg);padding:12px 16px;gap:6px;align-items:center}
+.step-dot{flex:1;height:4px;border-radius:4px;background:var(--border);transition:.3s}
+.step-dot.done{background:var(--green)}
+.step-dot.active{background:var(--accent)}
+.step-label{font-size:11px;color:var(--sub);margin-left:6px;white-space:nowrap}
+.pages{overflow:hidden;flex:1}
+.page{display:none;padding:16px;flex-direction:column;gap:14px;animation:fadeIn .3s ease}
+.page.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.section-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card{background:var(--card2);border-radius:var(--radius);padding:14px;border:1px solid var(--border)}
+label{font-size:12px;color:var(--sub);margin-bottom:4px;display:block}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.weather-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wx-btn{background:var(--bg);border:2px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;transition:.2s;font-size:20px}
+.wx-btn span{display:block;font-size:10px;color:var(--sub);margin-top:4px}
+.wx-btn.sel{border-color:var(--accent);background:rgba(245,158,11,.12)}
+.counter-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.counter-row:last-child{border-bottom:none}
+.counter-label{font-size:14px;color:var(--text)}
+.counter-ctrl{display:flex;align-items:center;gap:10px}
+.cnt-btn{width:34px;height:34px;border-radius:10px;border:none;background:var(--border);color:var(--text);font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.cnt-btn:active{transform:scale(.92)}
+.cnt-btn.plus{background:var(--accent);color:#000}
+.cnt-val{font-size:18px;font-weight:700;min-width:32px;text-align:center}
+.progress-item{margin-bottom:12px}
+.prog-header{display:flex;justify-content:space-between;margin-bottom:6px}
+.prog-name{font-size:13px;color:var(--text)}
+.prog-pct{font-size:13px;font-weight:700;color:var(--accent)}
+.prog-track{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.prog-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--green));transition:.3s}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:4px}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.status-btn{padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--sub);font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:.2s}
+.status-btn.sel{border-color:var(--green);color:var(--green);background:rgba(16,185,129,.1)}
+.status-btn.sel.delay{border-color:var(--red);color:var(--red);background:rgba(239,68,68,.1)}
+.photo-area{border:2px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:.2s}
+.photo-area:hover{border-color:var(--accent)}
+.photo-area input{display:none}
+.photo-preview{width:100%;border-radius:12px;margin-top:10px;display:none}
+#canvas{width:100%;border-radius:12px;background:#fff;touch-action:none}
+.nav{display:flex;gap:10px;padding:16px}
+.btn{flex:1;padding:14px;border:none;border-radius:14px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn-prev{background:var(--border);color:var(--text)}
+.btn-next{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.btn-send{background:linear-gradient(135deg,var(--green),#34D399);color:#fff}
+.btn-clear{background:var(--border);color:var(--sub);font-size:13px;padding:8px;flex:0}
+.success{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 20px;text-align:center;min-height:300px}
+.success.show{display:flex}
+.success .icon{font-size:64px}
+.success h2{font-size:22px;font-weight:700;color:var(--green)}
+.success p{font-size:14px;color:var(--sub)}
+.btn-nuevo{background:var(--accent);color:#000;padding:14px 28px;border:none;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px}
+.tag{background:rgba(245,158,11,.15);color:var(--accent);font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+.url-input{font-size:11px;word-break:break-all;color:var(--sub)}
+.help{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:12px;font-size:12px;color:var(--sub);margin-top:4px}
+.help b{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">⚙️ Control de Obra</div>
+    <h1>Reporte Diario de Avance</h1>
+    <p id="fechaHoy"></p>
+  </header>
+
+  <div class="progress-bar">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+    <div class="step-dot" id="dot4"></div>
+    <div class="step-dot" id="dot5"></div>
+    <span class="step-label" id="stepLabel">1 / 5</span>
+  </div>
+
+  <!-- PASO 1: DATOS GENERALES -->
+  <div class="page active" id="page1">
+    <div class="section-title">🏗️ Datos Generales</div>
+    <div class="card">
+      <label>Nombre del Proyecto</label>
+      <input type="text" id="proyecto" placeholder="Ej: Vivienda Unifamiliar Calle 10">
+      <br>
+      <label style="margin-top:10px">Supervisor / Residente</label>
+      <input type="text" id="supervisor" placeholder="Nombre completo">
+      <br>
+      <label style="margin-top:10px">Fecha del Reporte</label>
+      <input type="date" id="fecha">
+      <br>
+      <label style="margin-top:10px">Hora de Inicio</label>
+      <input type="time" id="horaInicio">
+    </div>
+    <div class="card">
+      <div class="section-title">🌤️ Condición Climática</div>
+      <div class="weather-grid">
+        <div class="wx-btn sel" onclick="selWx(this,'Soleado')">☀️<span>Soleado</span></div>
+        <div class="wx-btn" onclick="selWx(this,'Nublado')">⛅<span>Nublado</span></div>
+        <div class="wx-btn" onclick="selWx(this,'Lluvioso')">🌧️<span>Lluvioso</span></div>
+        <div class="wx-btn" onclick="selWx(this,'Tormenta')">⛈️<span>Tormenta</span></div>
+      </div>
+      <input type="hidden" id="clima" value="Soleado">
+    </div>
+    <div class="card">
+      <label>URL del Google Apps Script <span class="tag">⚙️ Configurar una vez</span></label>
+      <input type="text" id="scriptUrl" class="url-input" placeholder="https://script.google.com/macros/s/XXXXX/exec">
+      <div class="help">
+        <b>¿Cómo configurarlo?</b><br>
+        1. Abre tu Google Sheet → Extensiones → Apps Script<br>
+        2. Pega el código del archivo <b>google_apps_script.js</b><br>
+        3. Implementa → Nuevo → App Web → Acceso: Cualquiera<br>
+        4. Copia la URL y pégala aquí.
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2: PERSONAL -->
+  <div class="page" id="page2">
+    <div class="section-title">👷 Personal en Obra</div>
+    <div class="card">
+      <div id="personalList"></div>
+    </div>
+    <div class="card">
+      <label>Observaciones de Personal</label>
+      <textarea id="obsPersonal" placeholder="Ausencias, permisos, rotación de personal..."></textarea>
+    </div>
+  </div>
+
+  <!-- PASO 3: ACTIVIDADES -->
+  <div class="page" id="page3">
+    <div class="section-title">📋 Avance de Actividades</div>
+    <div class="card" id="actividadesList"></div>
+    <div class="card">
+      <label>Notas de Avance</label>
+      <textarea id="notasAvance" placeholder="Descripción de trabajos realizados hoy..."></textarea>
+    </div>
+  </div>
+
+  <!-- PASO 4: MATERIALES E INCIDENTES -->
+  <div class="page" id="page4">
+    <div class="section-title">📦 Materiales Recibidos</div>
+    <div class="card">
+      <textarea id="materiales" placeholder="Ej: 50 sacos cemento, 2 ton varilla #4, 100 block..."></textarea>
+    </div>
+    <div class="section-title" style="margin-top:4px">⚠️ Incidentes / Retrasos</div>
+    <div class="card">
+      <label>¿Se presentó algún incidente?</label>
+      <div class="status-grid">
+        <div class="status-btn sel" id="incNo" onclick="selInc(false)">✅ Sin Incidentes</div>
+        <div class="status-btn delay" id="incSi" onclick="selInc(true)" style="border-color:var(--border);color:var(--sub);background:var(--bg)">⚠️ Sí, hubo</div>
+      </div>
+      <div id="incBox" style="display:none;margin-top:10px">
+        <label>Descripción del Incidente</label>
+        <textarea id="incidente" placeholder="Descripción, causa y acciones tomadas..."></textarea>
+      </div>
+    </div>
+    <div class="card">
+      <label>Equipo y Maquinaria en Uso</label>
+      <input type="text" id="equipo" placeholder="Ej: Mezcladora, Andamios, Vibrador...">
+    </div>
+  </div>
+
+  <!-- PASO 5: FOTO Y FIRMA -->
+  <div class="page" id="page5">
+    <div class="section-title">📷 Evidencia Fotográfica</div>
+    <div class="card">
+      <div class="photo-area" onclick="document.getElementById('fotoInput').click()">
+        <div style="font-size:36px">📷</div>
+        <p style="font-size:13px;color:var(--sub);margin-top:6px">Toca para tomar foto o seleccionar</p>
+        <input type="file" id="fotoInput" accept="image/*" capture="environment" onchange="previewFoto(this)">
+      </div>
+      <img id="fotoPreview" class="photo-preview">
+    </div>
+    <div class="section-title">✍️ Firma del Supervisor</div>
+    <div class="card">
+      <canvas id="canvas" height="150"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-clear" onclick="clearSig()">🗑 Borrar</button>
+        <span style="font-size:12px;color:var(--sub);flex:1;align-self:center">Firma con el dedo o stylus</span>
+      </div>
+    </div>
+    <div class="card">
+      <label>Comentarios Finales</label>
+      <textarea id="comentarios" placeholder="Plan de trabajo para mañana, solicitudes..."></textarea>
+    </div>
+  </div>
+
+  <!-- ÉXITO -->
+  <div class="success" id="successMsg">
+    <div class="icon">✅</div>
+    <h2>¡Reporte Enviado!</h2>
+    <p>Los datos han sido registrados en Google Sheets correctamente.</p>
+    <button class="btn-nuevo" onclick="resetForm()">📋 Nuevo Reporte</button>
+  </div>
+
+  <div class="nav" id="navBtns">
+    <button class="btn btn-prev" id="btnPrev" onclick="cambiarPaso(-1)" style="display:none">← Atrás</button>
+    <button class="btn btn-next" id="btnNext" onclick="cambiarPaso(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+const personal = [{label:'Oficiales',id:'oficiales'},{label:'Ayudantes',id:'ayudantes'},{label:'Peones',id:'peones'},{label:'Contratistas',id:'contratistas'},{label:'Topógrafos',id:'topografos'}];
+const actividades = [{label:'Cimentación',id:'cimentacion'},{label:'Estructura / Columnas',id:'estructura'},{label:'Losa / Cubierta',id:'losa'},{label:'Albañilería',id:'albanileria'},{label:'Inst. Hidráulica',id:'hidraulica'},{label:'Inst. Eléctrica',id:'electrica'},{label:'Acabados',id:'acabados'},{label:'Fachada',id:'fachada'}];
+let currentStep=1;const totalSteps=5;
+
+// Init date
+const hoy=new Date();
+document.getElementById('fechaHoy').textContent=hoy.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('fecha').value=hoy.toISOString().split('T')[0];
+document.getElementById('horaInicio').value=hoy.toTimeString().slice(0,5);
+
+// Build personal counters
+const pList=document.getElementById('personalList');
+personal.forEach(p=>{
+  const saved=localStorage.getItem('cnt_'+p.id)||'0';
+  pList.innerHTML+=`<div class="counter-row"><span class="counter-label">${p.label}</span><div class="counter-ctrl"><button class="cnt-btn" onclick="cnt('${p.id}',-1)">−</button><span class="cnt-val" id="cnt_${p.id}">${saved}</span><button class="cnt-btn plus" onclick="cnt('${p.id}',1)">+</button></div></div>`;
+});
+
+// Build actividades sliders
+const aList=document.getElementById('actividadesList');
+actividades.forEach(a=>{
+  const saved=localStorage.getItem('pct_'+a.id)||'0';
+  aList.innerHTML+=`<div class="progress-item"><div class="prog-header"><span class="prog-name">${a.label}</span><span class="prog-pct" id="pct_${a.id}">${saved}%</span></div><div class="prog-track"><div class="prog-fill" id="fill_${a.id}" style="width:${saved}%"></div></div><input type="range" min="0" max="100" value="${saved}" oninput="updPct('${a.id}',this.value)"></div>`;
+});
+
+function cnt(id,dir){
+  const el=document.getElementById('cnt_'+id);
+  let v=Math.max(0,parseInt(el.textContent)+dir);
+  el.textContent=v;localStorage.setItem('cnt_'+id,v);
+}
+function updPct(id,v){
+  document.getElementById('pct_'+id).textContent=v+'%';
+  document.getElementById('fill_'+id).style.width=v+'%';
+  localStorage.setItem('pct_'+id,v);
+}
+function selWx(el,val){
+  document.querySelectorAll('.wx-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');document.getElementById('clima').value=val;
+}
+
+let hayIncidente=false;
+function selInc(si){
+  hayIncidente=si;
+  document.getElementById('incNo').style.cssText=si?'border-color:var(--border);color:var(--sub);background:var(--bg)':'';
+  if(!si)document.getElementById('incNo').classList.add('sel'); else document.getElementById('incNo').classList.remove('sel');
+  document.getElementById('incSi').style.cssText=si?'border-color:var(--red);color:var(--red);background:rgba(239,68,68,.1)':'border-color:var(--border);color:var(--sub);background:var(--bg)';
+  document.getElementById('incBox').style.display=si?'block':'none';
+}
+
+function cambiarPaso(dir){
+  const pages=document.querySelectorAll('.page');
+  pages[currentStep-1].classList.remove('active');
+  const dots=document.querySelectorAll('.step-dot');
+  if(dir>0)dots[currentStep-1].classList.replace('active','done');
+  else{dots[currentStep-1].classList.replace('done','active');dots[currentStep-2].classList.replace('done','active');}
+  currentStep+=dir;
+  currentStep=Math.max(1,Math.min(totalSteps,currentStep));
+  pages[currentStep-1].classList.add('active');
+  dots[currentStep-1].classList.add('active');
+  document.getElementById('stepLabel').textContent=currentStep+' / '+totalSteps;
+  document.getElementById('btnPrev').style.display=currentStep>1?'flex':'none';
+  const nxt=document.getElementById('btnNext');
+  if(currentStep===totalSteps){nxt.textContent='Enviar Reporte ✓';nxt.className='btn btn-send';nxt.onclick=enviar;}
+  else{nxt.textContent='Siguiente →';nxt.className='btn btn-next';nxt.onclick=()=>cambiarPaso(1);}
+}
+
+// Signature canvas
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let drawing=false;
+function getPos(e){const r=canvas.getBoundingClientRect();const src=e.touches?e.touches[0]:e;return{x:(src.clientX-r.left)*(canvas.width/r.width),y:(src.clientY-r.top)*(canvas.height/r.height)};}
+canvas.addEventListener('mousedown',e=>{drawing=true;ctx.beginPath();const p=getPos(e);ctx.moveTo(p.x,p.y);});
+canvas.addEventListener('mousemove',e=>{if(!drawing)return;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.strokeStyle='#1E293B';const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();});
+canvas.addEventListener('mouseup',()=>drawing=false);
+canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;ctx.beginPath();const p=getPos(e);ctx.moveTo(p.x,p.y);},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.strokeStyle='#1E293B';const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();},{passive:false});
+canvas.addEventListener('touchend',()=>drawing=false);
+function clearSig(){ctx.clearRect(0,0,canvas.width,canvas.height);}
+
+function previewFoto(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{const img=document.getElementById('fotoPreview');img.src=e.target.result;img.style.display='block';};r.readAsDataURL(f);
+}
+
+function enviar(){
+  const url=document.getElementById('scriptUrl').value.trim();
+  const datos={timestamp:new Date().toISOString(),proyecto:document.getElementById('proyecto').value,supervisor:document.getElementById('supervisor').value,fecha:document.getElementById('fecha').value,horaInicio:document.getElementById('horaInicio').value,clima:document.getElementById('clima').value};
+  personal.forEach(p=>datos[p.id]=document.getElementById('cnt_'+p.id).textContent);
+  actividades.forEach(a=>datos[a.id]=document.getElementById('pct_'+a.id).textContent);
+  datos.obsPersonal=document.getElementById('obsPersonal').value;
+  datos.notasAvance=document.getElementById('notasAvance').value;
+  datos.materiales=document.getElementById('materiales').value;
+  datos.incidente=hayIncidente?document.getElementById('incidente').value:'Ninguno';
+  datos.equipo=document.getElementById('equipo').value;
+  datos.comentarios=document.getElementById('comentarios').value;
+  datos.firma=canvas.toDataURL();
+  datos.foto=document.getElementById('fotoPreview').src||'';
+  if(!url){alert('⚠️ Configura la URL del Google Apps Script en el Paso 1.\n\nLos datos del reporte están listos para ser enviados.');console.log('DATOS DEL REPORTE:',JSON.stringify(datos,null,2));mostrarExito();return;}
+  const nxt=document.getElementById('btnNext');
+  nxt.textContent='Enviando...';nxt.disabled=true;
+  fetch(url,{method:'POST',body:JSON.stringify(datos)})
+    .then(r=>r.json()).then(()=>mostrarExito())
+    .catch(()=>{alert('❌ Error de conexión. Verifica la URL del Script e internet.');nxt.textContent='Enviar Reporte ✓';nxt.disabled=false;});
+}
+
+function mostrarExito(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('navBtns').style.display='none';
+  document.getElementById('successMsg').classList.add('show');
+}
+
+function resetForm(){
+  location.reload();
+}
+
+// Autosave fields on blur
+['proyecto','supervisor','obsPersonal','notasAvance','materiales','equipo','comentarios','scriptUrl'].forEach(id=>{
+  const el=document.getElementById(id);
+  const saved=localStorage.getItem('field_'+id);
+  if(saved)el.value=saved;
+  el.addEventListener('input',()=>localStorage.setItem('field_'+id,el.value));
+});
+</script>
+</body>
+</html>
